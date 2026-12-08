@@ -1,0 +1,67 @@
+{
+  "produtos": [
+    {
+      "id": 1,
+      "nome": "Colar Coração Dourado",
+      "categoria": "colares",
+      "colecao": "Golden Romance",
+      "preco": 189.9,
+      "imagem": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500",
+      "descricao": "Colar delicado banhado a ouro 18k com pingente de coração."
+    },
+    {
+      "id": 2,
+      "nome": "Anel Solitário Brilho Eterno",
+      "categoria": "aneis",
+      "colecao": "Minimal Muse",
+      "preco": 249,
+      "imagem": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500",
+      "descricao": "Anel fino com zircônia central lapidada."
+    },
+    {
+      "id": 3,
+      "nome": "Brincos Pérola & Ouro",
+      "categoria": "brincos",
+      "colecao": "Petal & Pearl",
+      "preco": 159,
+      "imagem": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500",
+      "descricao": "Par de brincos com pérolas naturais cultivadas."
+    },
+    {
+      "id": 4,
+      "nome": "Pulseira Elo Português",
+      "categoria": "pulseiras",
+      "colecao": "Celestial Glow",
+      "preco": 175,
+      "imagem": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=500",
+      "descricao": "Pulseira clássica de elos delicados com fecho lagosta."
+    },
+    {
+      "nome": "Brinco Diamante",
+      "categoria": "brincos",
+      "colecao": "Brilho Celestial",
+      "preco": 189.9,
+      "imagem": "https://images.unsplash.com/photo-1687253946687-a3713aa25b2f?q=80&w=2574&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
+      "descricao": "",
+      "id": 5
+    }
+  ],
+  "clientes": [
+    {
+      "id": 1,
+      "nome": "Cliente Teste",
+      "email": "cliente@email.com",
+      "senha": "123",
+      "cep": "20511-000",
+      "cidade": "Rio de Janeiro"
+    },
+    {
+      "nome": "kAROLINIE A",
+      "email": "karol@email.com",
+      "senha": "123456#",
+      "cep": "00100203",
+      "cidade": "Rio de Janeiro",
+      "id": 2
+    }
+  ]
+}
