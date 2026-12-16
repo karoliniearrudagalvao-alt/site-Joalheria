@@ -1,21 +1,18 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext } from 'react';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(() => {
-    const salvo = localStorage.getItem('cliente_joalheria');
-    return salvo ? JSON.parse(salvo) : null;
-  });
+  const [usuario, setUsuario] = useLocalStorage('cliente_joalheria', null);
 
   function entrar(dadosCliente) {
-    setUsuario(dadosCliente);
-    localStorage.setItem('cliente_joalheria', JSON.stringify(dadosCliente));
+    const { senha: _senha, ...dadosPublicos } = dadosCliente;
+    setUsuario(dadosPublicos);
   }
 
   function sair() {
     setUsuario(null);
-    localStorage.removeItem('cliente_joalheria');
   }
 
   return (

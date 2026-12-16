@@ -1,21 +1,16 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext } from 'react';
 import { toast } from 'react-toastify';
+import { useLocalStorage } from '../hooks/useLocalStorage';
+
 /**
  * CONTEXTO DO CARRINHO (useContext + localStorage)
  * Permite que qualquer componente (ProductCard, Header, Cart) leia ou altere
  * os itens da sacola sem precisar passar props manualmente de pai para filho.
  */
 const CartContext = createContext();
-// Inicializa o estado lendo o localStorage para manter a sacola salva após F5
+
 export function CartProvider({ children }) {
-  const [itens, setItens] = useState(() => {
-    const salvo = localStorage.getItem('carrinho_joalheria');
-    return salvo ? JSON.parse(salvo) : [];
-  });
-// useEffect monitora mudanças em 'itens' e grava a nova lista no navegador
-  useEffect(() => {
-    localStorage.setItem('carrinho_joalheria', JSON.stringify(itens));
-  }, [itens]);
+  const [itens, setItens] = useLocalStorage('carrinho_joalheria', []);
 
   function adicionarAoCarrinho(produto) {
     setItens((prev) => {
