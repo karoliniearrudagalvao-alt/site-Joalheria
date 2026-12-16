@@ -18,16 +18,39 @@ const formVazio = {
   descricao: '',
 };
 
+// Compara nomes sem diferenciar maiúsculas/minúsculas ou espaços extras.
+function normalizarColecao(nome = '') {
+  return nome.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+}
+
 export default function Admin() {
-    // useState: armazena os dados dinâmicos que provocam re-renderização na tela
   const [produtos, setProdutos] = useState([]);
+  const [colecoes, setColecoes] = useState([]);
   const [form, setForm] = useState(formVazio);
   const [editandoId, setEditandoId] = useState(null);
   const [termo, setTermo] = useState('');
+  const [modoColecao, setModoColecao] = useState('existente');
 
   async function carregar() {
     const dados = await listarProdutos();
     setProdutos(dados);
+
+    // A lista de coleções vem sempre do catálogo completo, não dos resultados da busca.
+    const nomesUnicos = new Map();
+    dados.forEach((produto) => {
+      const nome = (produto.colecao || '').trim().replace(/\s+/g, ' ');
+      const chave = normalizarColecao(nome);
+
+      if (chave && !nomesUnicos.has(chave)) {
+        nomesUnicos.set(chave, nome);
+      }
+    });
+
+    setColecoes(
+      [...nomesUnicos.values()].sort((a, b) =>
+        a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
+      )
+    );
   }
 
   useEffect(() => {
@@ -39,17 +62,52 @@ export default function Admin() {
     setForm({ ...form, [name]: value });
   }
 
+  function handleModoColecaoChange(e) {
+    const novoModo = e.target.value;
+    setModoColecao(novoModo);
+
+    setForm((formAtual) => ({
+      ...formAtual,
+      colecao:
+        novoModo === 'existente'
+          ? colecoes[0] || ''
+          : '',
+    }));
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.nome || !form.preco || !form.colecao) {
+
+    const nomeInformado = form.colecao.trim().replace(/\s+/g, ' ');
+
+    if (!form.nome.trim() || !form.preco || !nomeInformado) {
       toast.error('Preencha nome, coleção e preço.');
       return;
     }
 
+    // Reaproveita a grafia já cadastrada quando o nome informado corresponde
+    // a uma coleção existente (inclusive em caso de diferença de caixa/espaços).
+    const colecaoExistente = colecoes.find(
+      (nome) => normalizarColecao(nome) === normalizarColecao(nomeInformado)
+    );
+
+    if (modoColecao === 'existente' && !colecaoExistente) {
+      toast.error('Selecione uma coleção existente ou escolha criar uma nova.');
+      return;
+    }
+
+    const nomeFinalColecao = colecaoExistente || nomeInformado;
+    const encontrouDuplicata =
+      modoColecao === 'nova' && Boolean(colecaoExistente);
+
     const produtoPayload = {
       ...form,
+      nome: form.nome.trim(),
+      colecao: nomeFinalColecao,
       preco: Number(form.preco),
-      imagem: form.imagem || 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500',
+      imagem:
+        form.imagem ||
+        'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500',
     };
 
     if (editandoId) {
@@ -60,9 +118,14 @@ export default function Admin() {
       toast.success('Nova joia cadastrada com sucesso!');
     }
 
+    if (encontrouDuplicata) {
+      toast.info(`A coleção "${nomeFinalColecao}" já existia. O produto foi associado a ela.`);
+    }
+
     setForm(formVazio);
     setEditandoId(null);
-    carregar();
+    setModoColecao('existente');
+    await carregar();
   }
 
   function handleEditar(produto) {
@@ -74,34 +137,36 @@ export default function Admin() {
       imagem: produto.imagem,
       descricao: produto.descricao || '',
     });
+    setModoColecao('existente');
     setEditandoId(produto.id);
   }
 
   function cancelarEdicao() {
     setForm(formVazio);
     setEditandoId(null);
+    setModoColecao('existente');
   }
 
   async function handleExcluir(id) {
     if (!window.confirm('Deseja realmente excluir esta joia?')) return;
     await excluirProduto(id);
     toast.info('Joia excluída.');
-    carregar();
+    await carregar();
   }
 
   async function handlePesquisar(e) {
     e.preventDefault();
     if (termo.trim() === '') {
-      carregar();
+      await carregar();
       return;
     }
     const dados = await buscarProdutos(termo);
     setProdutos(dados);
   }
 
-  function limparPesquisa() {
+  async function limparPesquisa() {
     setTermo('');
-    carregar();
+    await carregar();
   }
 
   return (
@@ -124,8 +189,46 @@ export default function Admin() {
             <option value="pulseiras">Pulseiras</option>
           </select>
 
-          <label>Coleção</label>
-          <input name="colecao" value={form.colecao} onChange={handleChange} placeholder="Ex.: Golden Romance" />
+          <label>Como deseja definir a coleção?</label>
+          <select value={modoColecao} onChange={handleModoColecaoChange}>
+            <option value="existente">Adicionar a uma coleção existente</option>
+            <option value="nova">Criar uma nova coleção</option>
+          </select>
+
+          {modoColecao === 'existente' ? (
+            <>
+              <label>Coleção existente</label>
+              <select
+                name="colecao"
+                value={form.colecao}
+                onChange={handleChange}
+                disabled={colecoes.length === 0}
+              >
+                {colecoes.length === 0 ? (
+                  <option value="">Nenhuma coleção cadastrada</option>
+                ) : (
+                  colecoes.map((colecao) => (
+                    <option key={normalizarColecao(colecao)} value={colecao}>
+                      {colecao}
+                    </option>
+                  ))
+                )}
+              </select>
+              {colecoes.length === 0 && (
+                <p className="subtitulo">Ainda não existem coleções. Escolha “Criar uma nova coleção”.</p>
+              )}
+            </>
+          ) : (
+            <>
+              <label>Nome da nova coleção</label>
+              <input
+                name="colecao"
+                value={form.colecao}
+                onChange={handleChange}
+                placeholder="Ex.: Golden Romance"
+              />
+            </>
+          )}
 
           <label>Preço (R$)</label>
           <input name="preco" type="number" step="0.01" value={form.preco} onChange={handleChange} placeholder="199.90" />
