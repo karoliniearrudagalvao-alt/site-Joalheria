@@ -15,23 +15,24 @@ import NotFound from './pages/NotFound';
  * GERENCIADOR DE ROTAS (react-router-dom)
  * Controla a navegação entre páginas sem recarregar o navegador.
  */
-
 export default function App() {
   return (
-    <>
+    <div className="app-shell">
       <Header />
       <ToastContainer position="bottom-right" autoClose={2500} />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/categoria/:tipo" element={<Category />} />
-        <Route path="/historia" element={<About />} />
-        <Route path="/conta" element={<Auth />} />
-        <Route path="/carrinho" element={<Cart />} />
-        {/* ROTA OCULTA: acessada apenas digitando /painel-controle na barra de endereços */}
-        <Route path="/painel-controle" element={<Admin />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <div className="app-conteudo">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/categoria/:tipo" element={<Category />} />
+          <Route path="/historia" element={<About />} />
+          <Route path="/conta" element={<Auth />} />
+          <Route path="/carrinho" element={<Cart />} />
+          {/* ROTA OCULTA: acessada apenas digitando /painel-controle na barra de endereços */}
+          <Route path="/painel-controle" element={<Admin />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
       <Footer />
-    </>
+    </div>
   );
 }

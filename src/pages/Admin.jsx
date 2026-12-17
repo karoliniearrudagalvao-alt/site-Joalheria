@@ -8,6 +8,8 @@ import {
   excluirProduto,
 } from '../services/api';
 import ProductTable from '../components/ProductTable';
+import ProductForm from '../components/ProductForm';
+import ConfirmModal from '../components/ConfirmModal';
 
 const formVazio = {
   nome: '',
@@ -23,43 +25,71 @@ function normalizarColecao(nome = '') {
   return nome.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
 }
 
+function extrairColecoesUnicas(produtosLista = []) {
+  const nomesUnicos = new Map();
+  produtosLista.forEach((produto) => {
+    const nome = (produto.colecao || '').trim().replace(/\s+/g, ' ');
+    const chave = normalizarColecao(nome);
+    if (chave && !nomesUnicos.has(chave)) {
+      nomesUnicos.set(chave, nome);
+    }
+  });
+  return [...nomesUnicos.values()].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
+  );
+}
+
 export default function Admin() {
   const [produtos, setProdutos] = useState([]);
   const [colecoes, setColecoes] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState('');
   const [form, setForm] = useState(formVazio);
   const [editandoId, setEditandoId] = useState(null);
   const [termo, setTermo] = useState('');
   const [modoColecao, setModoColecao] = useState('existente');
+  const [produtoParaExcluir, setProdutoParaExcluir] = useState(null);
 
   async function carregar() {
-    const dados = await listarProdutos();
-    setProdutos(dados);
-
-    // A lista de coleções vem sempre do catálogo completo, não dos resultados da busca.
-    const nomesUnicos = new Map();
-    dados.forEach((produto) => {
-      const nome = (produto.colecao || '').trim().replace(/\s+/g, ' ');
-      const chave = normalizarColecao(nome);
-
-      if (chave && !nomesUnicos.has(chave)) {
-        nomesUnicos.set(chave, nome);
-      }
-    });
-
-    setColecoes(
-      [...nomesUnicos.values()].sort((a, b) =>
-        a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
-      )
-    );
+    setCarregando(true);
+    setErro('');
+    try {
+      const dados = await listarProdutos();
+      setProdutos(dados);
+      // A lista de coleções vem sempre do catálogo completo, não dos resultados da busca.
+      setColecoes(extrairColecoesUnicas(dados));
+    } catch {
+      setErro('Não foi possível carregar o catálogo. Verifique se o JSON Server está rodando.');
+    } finally {
+      setCarregando(false);
+    }
   }
 
   useEffect(() => {
-    carregar();
+    let ativo = true;
+    listarProdutos()
+      .then((dados) => {
+        if (!ativo) return;
+        setProdutos(dados);
+        setColecoes(extrairColecoesUnicas(dados));
+      })
+      .catch(() => {
+        if (ativo) {
+          setErro('Não foi possível carregar o catálogo. Verifique se o JSON Server está rodando.');
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+    return () => {
+      ativo = false;
+    };
   }, []);
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   function handleModoColecaoChange(e) {
@@ -85,6 +115,12 @@ export default function Admin() {
       return;
     }
 
+    const precoNumerico = Number(form.preco);
+    if (Number.isNaN(precoNumerico) || precoNumerico <= 0) {
+      toast.error('Informe um preço válido maior que zero.');
+      return;
+    }
+
     // Reaproveita a grafia já cadastrada quando o nome informado corresponde
     // a uma coleção existente (inclusive em caso de diferença de caixa/espaços).
     const colecaoExistente = colecoes.find(
@@ -104,28 +140,33 @@ export default function Admin() {
       ...form,
       nome: form.nome.trim(),
       colecao: nomeFinalColecao,
-      preco: Number(form.preco),
-      imagem:
-        form.imagem ||
-        'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500',
+      preco: precoNumerico,
+      imagem: form.imagem.trim() || '/images/produtos/colar-ponto-de-luz.jpg',
     };
 
-    if (editandoId) {
-      await atualizarProduto(editandoId, produtoPayload);
-      toast.success('Joia atualizada com sucesso!');
-    } else {
-      await criarProduto(produtoPayload);
-      toast.success('Nova joia cadastrada com sucesso!');
-    }
+    setSalvando(true);
+    try {
+      if (editandoId) {
+        await atualizarProduto(editandoId, produtoPayload);
+        toast.success('Joia atualizada com sucesso!');
+      } else {
+        await criarProduto(produtoPayload);
+        toast.success('Nova joia cadastrada com sucesso!');
+      }
 
-    if (encontrouDuplicata) {
-      toast.info(`A coleção "${nomeFinalColecao}" já existia. O produto foi associado a ela.`);
-    }
+      if (encontrouDuplicata) {
+        toast.info(`A coleção "${nomeFinalColecao}" já existia. O produto foi associado a ela.`);
+      }
 
-    setForm(formVazio);
-    setEditandoId(null);
-    setModoColecao('existente');
-    await carregar();
+      setForm(formVazio);
+      setEditandoId(null);
+      setModoColecao('existente');
+      await carregar();
+    } catch {
+      toast.error('Erro ao salvar a joia. Verifique se o JSON Server está rodando.');
+    } finally {
+      setSalvando(false);
+    }
   }
 
   function handleEditar(produto) {
@@ -139,6 +180,7 @@ export default function Admin() {
     });
     setModoColecao('existente');
     setEditandoId(produto.id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function cancelarEdicao() {
@@ -147,11 +189,16 @@ export default function Admin() {
     setModoColecao('existente');
   }
 
-  async function handleExcluir(id) {
-    if (!window.confirm('Deseja realmente excluir esta joia?')) return;
-    await excluirProduto(id);
-    toast.info('Joia excluída.');
-    await carregar();
+  async function confirmarExclusao() {
+    if (!produtoParaExcluir) return;
+    try {
+      await excluirProduto(produtoParaExcluir.id);
+      toast.info('Joia excluída.');
+      setProdutoParaExcluir(null);
+      await carregar();
+    } catch {
+      toast.error('Erro ao excluir a joia. Verifique se o servidor está ativo.');
+    }
   }
 
   async function handlePesquisar(e) {
@@ -160,8 +207,16 @@ export default function Admin() {
       await carregar();
       return;
     }
-    const dados = await buscarProdutos(termo);
-    setProdutos(dados);
+    setCarregando(true);
+    setErro('');
+    try {
+      const dados = await buscarProdutos(termo.trim());
+      setProdutos(dados);
+    } catch {
+      setErro('Não foi possível realizar a busca no catálogo.');
+    } finally {
+      setCarregando(false);
+    }
   }
 
   async function limparPesquisa() {
@@ -175,83 +230,23 @@ export default function Admin() {
       <p className="subtitulo">Área administrativa para gerenciar o catálogo de joias.</p>
 
       <div className="painel-grid">
-        <form className="cartao" onSubmit={handleSubmit}>
-          <h2>{editandoId ? `Editar Joia #${editandoId}` : 'Cadastrar Nova Joia'}</h2>
-
-          <label>Nome da Joia</label>
-          <input name="nome" value={form.nome} onChange={handleChange} placeholder="Ex.: Anel Solitário Ouro" />
-
-          <label>Categoria</label>
-          <select name="categoria" value={form.categoria} onChange={handleChange}>
-            <option value="aneis">Anéis</option>
-            <option value="colares">Colares</option>
-            <option value="brincos">Brincos</option>
-            <option value="pulseiras">Pulseiras</option>
-          </select>
-
-          <label>Como deseja definir a coleção?</label>
-          <select value={modoColecao} onChange={handleModoColecaoChange}>
-            <option value="existente">Adicionar a uma coleção existente</option>
-            <option value="nova">Criar uma nova coleção</option>
-          </select>
-
-          {modoColecao === 'existente' ? (
-            <>
-              <label>Coleção existente</label>
-              <select
-                name="colecao"
-                value={form.colecao}
-                onChange={handleChange}
-                disabled={colecoes.length === 0}
-              >
-                {colecoes.length === 0 ? (
-                  <option value="">Nenhuma coleção cadastrada</option>
-                ) : (
-                  colecoes.map((colecao) => (
-                    <option key={normalizarColecao(colecao)} value={colecao}>
-                      {colecao}
-                    </option>
-                  ))
-                )}
-              </select>
-              {colecoes.length === 0 && (
-                <p className="subtitulo">Ainda não existem coleções. Escolha “Criar uma nova coleção”.</p>
-              )}
-            </>
-          ) : (
-            <>
-              <label>Nome da nova coleção</label>
-              <input
-                name="colecao"
-                value={form.colecao}
-                onChange={handleChange}
-                placeholder="Ex.: Golden Romance"
-              />
-            </>
-          )}
-
-          <label>Preço (R$)</label>
-          <input name="preco" type="number" step="0.01" value={form.preco} onChange={handleChange} placeholder="199.90" />
-
-          <label>URL da Imagem</label>
-          <input name="imagem" value={form.imagem} onChange={handleChange} placeholder="https://..." />
-
-          <div className="botoes">
-            <button type="submit" className="btn btn-salvar">
-              {editandoId ? 'Atualizar (PUT)' : 'Inserir (POST)'}
-            </button>
-            {editandoId && (
-              <button type="button" className="btn btn-cancelar" onClick={cancelarEdicao}>
-                Cancelar
-              </button>
-            )}
-          </div>
-        </form>
+        <ProductForm
+          form={form}
+          editandoId={editandoId}
+          salvando={salvando}
+          colecoes={colecoes}
+          modoColecao={modoColecao}
+          onModoColecaoChange={handleModoColecaoChange}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          onCancelar={cancelarEdicao}
+        />
 
         <form className="cartao" onSubmit={handlePesquisar}>
           <h2>Pesquisar no Catálogo</h2>
-          <label>Nome, categoria ou coleção</label>
+          <label htmlFor="admin-busca">Nome, categoria ou coleção</label>
           <input
+            id="admin-busca"
             value={termo}
             onChange={(e) => setTermo(e.target.value)}
             placeholder="Digite para buscar..."
@@ -265,7 +260,29 @@ export default function Admin() {
         </form>
       </div>
 
-      <ProductTable produtos={produtos} onEditar={handleEditar} onExcluir={handleExcluir} />
+      {erro && <p className="alerta-erro">{erro}</p>}
+      {carregando ? (
+        <p className="vazio">Carregando catálogo...</p>
+      ) : (
+        <ProductTable
+          produtos={produtos}
+          onEditar={handleEditar}
+          onExcluir={(item) => setProdutoParaExcluir(item)}
+        />
+      )}
+
+      <ConfirmModal
+        aberto={Boolean(produtoParaExcluir)}
+        titulo="Excluir joia do catálogo"
+        mensagem={
+          produtoParaExcluir
+            ? `Tem certeza que deseja excluir "${produtoParaExcluir.nome}"? Essa ação não pode ser desfeita.`
+            : ''
+        }
+        textoConfirmar="Sim, excluir"
+        onConfirmar={confirmarExclusao}
+        onCancelar={() => setProdutoParaExcluir(null)}
+      />
     </main>
   );
 }

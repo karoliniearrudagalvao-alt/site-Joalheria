@@ -2,48 +2,120 @@
   "produtos": [
     {
       "id": 1,
-      "nome": "Colar Coração Dourado",
+      "nome": "Colar Ponto de Luz Clássico",
       "categoria": "colares",
       "colecao": "Golden Romance",
-      "preco": 189.9,
-      "imagem": "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500",
-      "descricao": "Colar delicado banhado a ouro 18k com pingente de coração."
+      "preco": 219.9,
+      "imagem": "/images/produtos/colar-ponto-de-luz.jpg",
+      "descricao": "Colar delicado banhado a ouro 18k com zircônia central lapidada de alto brilho."
     },
     {
       "id": 2,
       "nome": "Anel Solitário Brilho Eterno",
       "categoria": "aneis",
       "colecao": "Minimal Muse",
-      "preco": 249,
-      "imagem": "https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500",
-      "descricao": "Anel fino com zircônia central lapidada."
+      "preco": 349,
+      "imagem": "/images/produtos/anel-solitario-brilho-eterno.jpg",
+      "descricao": "Anel solitário com aro cravejado e zircônia central facetada em seis garras."
     },
     {
       "id": 3,
       "nome": "Brincos Pérola & Ouro",
       "categoria": "brincos",
       "colecao": "Petal & Pearl",
-      "preco": 159,
-      "imagem": "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500",
-      "descricao": "Par de brincos com pérolas naturais cultivadas."
+      "preco": 189,
+      "imagem": "/images/produtos/brinco-perola-ouro.jpg",
+      "descricao": "Argolinhas cravejadas banhadas a ouro 18k com pérolas naturais cultivadas pendentes."
     },
     {
       "id": 4,
-      "nome": "Pulseira Elo Português",
+      "nome": "Pulseira Riviera Lumière",
       "categoria": "pulseiras",
       "colecao": "Celestial Glow",
-      "preco": 175,
-      "imagem": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=500",
-      "descricao": "Pulseira clássica de elos delicados com fecho lagosta."
+      "preco": 289,
+      "imagem": "/images/produtos/pulseira-riviera-lumiere.jpg",
+      "descricao": "Pulseira estilo riviera cravejada de ponta a ponta com fecho joalheiro de segurança."
     },
     {
-      "nome": "Brinco Diamante",
+      "id": 5,
+      "nome": "Brincos Cascata Diamante",
       "categoria": "brincos",
-      "colecao": "Brilho Celestial",
-      "preco": 189.9,
-      "imagem": "https://images.unsplash.com/photo-1687253946687-a3713aa25b2f?q=80&w=2574&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
-      "descricao": "",
-      "id": 5
+      "colecao": "Celestial Glow",
+      "preco": 259.9,
+      "imagem": "/images/produtos/brinco-cascata-diamante.jpg",
+      "descricao": "Brincos pendentes articulados em cascata com gota cravejada de brilho intenso."
+    },
+    {
+      "id": 6,
+      "nome": "Colar Pérola Barroca",
+      "categoria": "colares",
+      "colecao": "Petal & Pearl",
+      "preco": 239,
+      "imagem": "/images/produtos/colar-perola-barroca.jpg",
+      "descricao": "Corrente portuguesa em banho de ouro 18k com pingente orgânico de pérola barroca."
+    },
+    {
+      "id": 7,
+      "nome": "Colar Medalha Solare",
+      "categoria": "colares",
+      "colecao": "Golden Romance",
+      "preco": 229,
+      "imagem": "/images/produtos/colar-medalha-solare.jpg",
+      "descricao": "Medalha texturizada artesanalmente com ponto de luz lateral em zircônia cristal."
+    },
+    {
+      "id": 8,
+      "nome": "Anel Esmeralda Imperial",
+      "categoria": "aneis",
+      "colecao": "Golden Romance",
+      "preco": 389,
+      "imagem": "/images/produtos/anel-esmeralda-imperial.jpg",
+      "descricao": "Anel com pedra central verde esmeralda lapidação baguete e dois brilhantes laterais."
+    },
+    {
+      "id": 9,
+      "nome": "Par de Alianças Eternité",
+      "categoria": "aneis",
+      "colecao": "Minimal Muse",
+      "preco": 419,
+      "imagem": "/images/produtos/anel-aliancas-eternite.jpg",
+      "descricao": "Conjunto de alianças anatômicas em banho de ouro 18k, versão lisa e meia aliança cravejada."
+    },
+    {
+      "id": 10,
+      "nome": "Anel Pérola & Brilhantes",
+      "categoria": "aneis",
+      "colecao": "Petal & Pearl",
+      "preco": 269,
+      "imagem": "/images/produtos/anel-perola-brilhantes.jpg",
+      "descricao": "Anel delicado com pérola central cultivada ladeada por duas pedras lapidadas."
+    },
+    {
+      "id": 11,
+      "nome": "Argolas Cravejadas Lumière",
+      "categoria": "brincos",
+      "colecao": "Minimal Muse",
+      "preco": 179.9,
+      "imagem": "/images/produtos/brinco-argola-cravejada.jpg",
+      "descricao": "Par de argolas click médias cravejadas com microzircônias de alta luminosidade."
+    },
+    {
+      "id": 12,
+      "nome": "Mix Pulseiras Aurora",
+      "categoria": "pulseiras",
+      "colecao": "Celestial Glow",
+      "preco": 245,
+      "imagem": "/images/produtos/pulseira-mix-delicado.jpg",
+      "descricao": "Composição versátil de bracelete martelado e corrente fina com ponto de luz."
+    },
+    {
+      "id": 13,
+      "nome": "Pulseira Heritage Masculina",
+      "categoria": "pulseiras",
+      "colecao": "Heritage",
+      "preco": 215,
+      "imagem": "/images/produtos/pulseira-heritage-masculina.jpg",
+      "descricao": "Corrente de elos finos em banho de ouro 18k com design clássico e atemporal."
     }
   ],
   "clientes": [
@@ -62,6 +134,14 @@
       "cep": "00100203",
       "cidade": "Rio de Janeiro",
       "id": 2
+    },
+    {
+      "nome": "Stephanny",
+      "email": "email@email.com.br",
+      "senha": "1234",
+      "cep": "22730240",
+      "cidade": "Rio de Janeiro - RJ",
+      "id": 3
     }
   ]
 }
