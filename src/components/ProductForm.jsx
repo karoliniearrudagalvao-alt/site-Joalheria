@@ -2,6 +2,9 @@ export default function ProductForm({
   form,
   editandoId,
   salvando,
+  colecoes = [],
+  modoColecao,
+  onModoColecaoChange,
   onChange,
   onSubmit,
   onCancelar,
@@ -28,15 +31,48 @@ export default function ProductForm({
         <option value="pulseiras">Pulseiras</option>
       </select>
 
-      <label htmlFor="prod-colecao">Coleção</label>
-      <input
-        id="prod-colecao"
-        name="colecao"
-        value={form.colecao}
-        onChange={onChange}
-        placeholder="Ex.: Golden Romance"
-        required
-      />
+      <label>Como deseja definir a coleção?</label>
+        <select value={modoColecao} onChange={onModoColecaoChange}>
+          <option value="existente">Adicionar a uma coleção existente</option>
+          <option value="nova">Criar uma nova coleção</option>
+        </select>
+
+        {modoColecao === 'existente' ? (
+          <>
+            <label>Coleção existente</label>
+            <select
+              name="colecao"
+              value={form.colecao}
+              onChange={onChange}
+              disabled={colecoes.length === 0}
+            >
+              {colecoes.length === 0 ? (
+                <option value="">Nenhuma coleção cadastrada</option>
+              ) : (
+                colecoes.map((colecao) => (
+                  <option key={colecao} value={colecao}>
+                    {colecao}
+                  </option>
+                ))
+              )}
+            </select>
+            {colecoes.length === 0 && (
+              <p className="subtitulo">
+                Ainda não existem coleções. Escolha “Criar uma nova coleção”.
+              </p>
+            )}
+          </>
+) : (
+   <>
+        <label>Nome da nova coleção</label>
+        <input
+          name="colecao"
+          value={form.colecao}
+          onChange={onChange}
+          placeholder="Ex.: Golden Romance"
+        />
+      </>
+    )}
 
       <label htmlFor="prod-preco">Preço (R$)</label>
       <input
